@@ -273,13 +273,124 @@ flowchart TD
 
 ---
 
+## 步驟 4：從參考圖片建構場景
+
+**目標：** 使用參考圖片（截圖或概念圖）透過 Kiro Power + MCP 分析圖片內容，並在 Unity 場景中自動建構對應的佈局。
+
+**操作指引：**
+
+1. 準備一張遊戲場景的參考圖片（可以是其他遊戲的截圖、手繪草稿或概念圖）
+2. 將圖片放置在專案資料夾中或直接貼入 Kiro IDE 聊天面板
+3. 複製以下指令貼入 Kiro IDE
+
+**複製以下指令貼入 Kiro IDE：**
+
+```
+請分析這張參考圖片，識別其中的場景元素（地面、天空、物件），然後在 Unity 場景中建構對應的佈局。將識別到的元素建立為 GameObject，並設定適當的位置與大小比例。
+```
+
+**預期結果：**
+- Kiro 透過 MCP 分析參考圖片中的視覺元素
+- 自動識別場景中的主要物件（例如：地面、背景、角色位置、道具位置）
+- 在 Unity 場景中建立對應的 GameObject，並依據圖片中的相對位置設定 Transform
+- 回傳建構報告，列出每個識別到的元素與對應建立的 GameObject 名稱、位置
+
+**範例回傳格式：**
+```
+📷 參考圖片分析結果
+
+識別到的場景元素：
+  1. 綠色地面區域 → 建立 Ground (Position: 0, -5, 0, Scale: 20, 1, 1)
+  2. 藍色天空背景 → 建立 SkyBackground (Position: 0, 3, 1, Scale: 20, 10, 1)
+  3. 左側樹木物件 → 建立 Tree_Left (Position: -6, -2, 0, Scale: 2, 4, 1)
+  4. 右側岩石物件 → 建立 Rock_Right (Position: 7, -4, 0, Scale: 1.5, 1, 1)
+  5. 中央角色位置 → 建立 PlayerSpawnPoint (Position: 0, -3, 0)
+
+✅ 已在 Unity 場景中建立 5 個 GameObject，佈局與參考圖片一致。
+```
+
+<details>
+<summary>🔧 故障排除：步驟 4 常見問題</summary>
+
+| 問題 | 可能原因 | 解決方案 |
+|------|----------|----------|
+| 圖片無法識別 | 圖片格式不支援或解析度過低 | 使用 PNG 或 JPG 格式，建議解析度至少 512x512 |
+| 識別結果不準確 | 參考圖片過於抽象或複雜 | 使用較簡單、元素清晰的參考圖片，或在指令中補充描述 |
+| 建立的物件位置偏差大 | 圖片比例與場景比例不一致 | 在指令中明確指定場景的座標範圍，例如「場景範圍為 -10 到 10」 |
+| MCP 無回應 | 圖片檔案過大超過傳輸限制 | 將圖片壓縮至 2MB 以下再重新嘗試 |
+
+**替代自然語言描述（若上方指令失敗）：**
+
+```
+我有一張遊戲場景的參考圖片。圖片中有一個綠色的地面佔據下方三分之一，上方是藍色天空，左邊有一棵樹，右邊有一塊石頭，中間是角色站立的位置。請根據這個描述在 Unity 場景中建立對應的 GameObject 並設定合理的位置。
+```
+
+</details>
+
+---
+
+## 步驟 5：使用自然語言設定 Cinemachine 攝影機
+
+**目標：** 使用自然語言透過 Kiro Power + MCP 設定 Cinemachine Virtual Camera，實現攝影機自動追蹤遊戲角色。
+
+**操作指引：**
+
+1. 確認專案已安裝 Cinemachine 套件（可透過 Package Manager 安裝）
+2. 確認場景中已存在 Snake/SnakeHead 物件（步驟 2 已建立）
+3. 複製以下指令貼入 Kiro IDE
+
+**複製以下指令貼入 Kiro IDE：**
+
+```
+請在場景中設定一個 Cinemachine Virtual Camera，追蹤 Snake 物件。設定 Follow 目標為 Snake/SnakeHead，Body 使用 Framing Transposer，Lens 的 Orthographic Size 設為 12，Dead Zone 設為 0.1。
+```
+
+**預期結果：**
+- 場景中建立一個新的 GameObject，掛載 `CinemachineVirtualCamera` 組件
+- Virtual Camera 的 Follow 目標設定為 `Snake/SnakeHead`
+- Body 演算法設定為 `Framing Transposer`
+- Lens 設定為 Orthographic 模式，Orthographic Size 為 12
+- Dead Zone Width 與 Dead Zone Height 設定為 0.1
+- 在 Play Mode 下，攝影機會自動跟隨蛇頭移動，並在蛇頭接近畫面邊緣時平滑移動
+
+**驗證方式：**
+
+| 驗證項目 | 預期值 |
+|----------|--------|
+| CinemachineVirtualCamera 組件 | 存在 |
+| Follow 目標 | Snake/SnakeHead |
+| Body → Framing Transposer | 已設定 |
+| Lens → Orthographic Size | 12 |
+| Dead Zone Width / Height | 0.1 |
+
+<details>
+<summary>🔧 故障排除：步驟 5 常見問題</summary>
+
+| 問題 | 可能原因 | 解決方案 |
+|------|----------|----------|
+| 找不到 Cinemachine 組件 | 專案未安裝 Cinemachine 套件 | 開啟 Window → Package Manager，搜尋 Cinemachine 並安裝 |
+| Follow 目標為 None | Snake/SnakeHead 物件不存在或名稱不符 | 確認 Hierarchy 中存在 Snake/SnakeHead 物件，名稱完全一致 |
+| 攝影機不跟隨 | Main Camera 未掛載 CinemachineBrain | 選取 Main Camera，確認已自動加入 CinemachineBrain 組件 |
+| Dead Zone 設定無效 | Framing Transposer 未正確配置 | 手動在 Inspector 中展開 Body → Framing Transposer，調整 Dead Zone 數值 |
+
+**替代自然語言描述（若上方指令失敗）：**
+
+```
+幫我在 Unity 場景中加入一個 Cinemachine 虛擬攝影機。讓它跟著 Snake 底下的 SnakeHead 物件移動。攝影機用正交模式，大小設為 12，追蹤時留一點死區（0.1）讓畫面不會太敏感。Body 模式用 Framing Transposer。
+```
+
+</details>
+
+---
+
 ## 場景建構完成後的 Hierarchy 總覽
 
-完成以上三個步驟後，你的 Unity Editor Hierarchy 面板應呈現以下結構：
+完成以上五個步驟後，你的 Unity Editor Hierarchy 面板應呈現以下結構：
 
 ```
 GamePlay Scene
-├── Main Camera
+├── Main Camera (含 CinemachineBrain)
+├── CM vcam1 (CinemachineVirtualCamera，Follow: Snake/SnakeHead)
 ├── Grid
 │   ├── GridBackground
 │   └── Boundaries
@@ -291,6 +402,7 @@ GamePlay Scene
 │   └── SnakeHead
 ├── FoodSpawnArea
 ├── GameManager
+├── [從參考圖片建立的物件]（依圖片內容而異）
 └── UICanvas
     └── ScoreText
 ```
@@ -308,6 +420,8 @@ GamePlay Scene
 - [ ] 我已放置蛇的初始位置物件（Snake/SnakeHead）並配置 SpriteRenderer 與 BoxCollider2D
 - [ ] 我已建立障礙物邊界的視覺呈現（Wall 物件的 SpriteRenderer）
 - [ ] 我已建立 FoodSpawnArea、GameManager、UICanvas 等輔助物件
+- [ ] 我能使用參考圖片引導 Kiro Power 建構場景
+- [ ] 我能使用自然語言設定 Cinemachine 攝影機追蹤遊戲角色
 - [ ] 我的 Hierarchy 結構與預期總覽一致
 - [ ] 我理解 MCP 操作失敗時如何使用替代自然語言描述或手動修正
 

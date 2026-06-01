@@ -117,6 +117,42 @@
 
 ---
 
+### 步驟 5：使用自然語言生成 Sprite 資源
+
+**目標：** 使用自然語言透過 Kiro Power + MCP 直接生成遊戲所需的 Sprite 圖片資源，無需外部繪圖工具。
+
+**複製以下指令貼入 Kiro IDE：**
+
+```
+請為 2D 貪食蛇遊戲生成一個 32x32 像素的食物 Sprite，使用紅色圓形設計，帶有簡單的高光效果。儲存到 Assets/Sprites/Food 資料夾，命名為 FoodApple，設定 Pixels Per Unit 為 32。
+```
+
+**預期結果：**
+- `Assets/Sprites/Food` 資料夾中出現名為 `FoodApple` 的 Sprite 資源
+- Sprite 為 32x32 像素的紅色圓形圖案，帶有高光效果
+- Import Settings 中 Pixels Per Unit 設定為 32
+- Sprite 可直接拖曳到場景中的 SpriteRenderer 使用
+
+---
+
+### 步驟 6：使用自然語言生成 Texture 與 Material
+
+**目標：** 使用自然語言透過 Kiro Power + MCP 生成自訂紋理並建立對應的 Material，直接指定到場景物件。
+
+**複製以下指令貼入 Kiro IDE：**
+
+```
+請生成一個深綠色格線紋理作為遊戲場地的背景 Material。紋理大小為 256x256，格線間距為 16 像素，格線顏色為淺綠色 (RGB: 40, 80, 40)，背景色為深綠色 (RGB: 20, 60, 20)。建立對應的 Material 並指定到 Grid/GridBackground 物件的 SpriteRenderer。
+```
+
+**預期結果：**
+- `Assets/Materials` 或 `Assets/Textures` 資料夾中出現生成的格線紋理
+- 紋理為 256x256 像素，呈現深綠色底色搭配淺綠色格線的效果
+- 建立對應的 Material 並自動指定到 `Grid/GridBackground` 物件的 SpriteRenderer
+- 在 Scene 視圖中可以看到遊戲場地背景呈現格線效果
+
+---
+
 ## 練習 2：批次 Asset 組織與資料夾結構管理（中級）
 
 ### 步驟 1：建立完整的資料夾結構
@@ -221,6 +257,35 @@
 | 「批次操作只完成了一部分」 | 單次指令過於複雜，MCP 執行逾時 | 將批次操作拆分為 2-3 個較小的指令分別執行 |
 
 </details>
+
+---
+
+### 步驟 4：批次重新命名資源
+
+**目標：** 使用自然語言透過 Kiro Power + MCP 批次重新命名資料夾中的資源，統一命名前綴。
+
+**複製以下指令貼入 Kiro IDE：**
+
+```
+請將 Assets/Sprites 資料夾中所有 Sprite 資源批次重新命名，加上前綴 'SP_'。例如 SnakeHead 改為 SP_SnakeHead，Food 改為 SP_Food。完成後列出所有被重新命名的檔案。
+```
+
+**預期結果：**
+- `Assets/Sprites` 資料夾（含子資料夾）中所有 Sprite 資源名稱加上 `SP_` 前綴
+- 所有場景與 Prefab 中對這些 Sprite 的參照自動更新（不會產生 Missing Reference）
+- Kiro 回覆中列出所有被重新命名的檔案清單，格式類似：
+
+```
+📋 批次重新命名結果
+
+已重新命名 4 個 Sprite 資源：
+  ✅ SnakeHead → SP_SnakeHead (Assets/Sprites/Snake/)
+  ✅ SnakeBody → SP_SnakeBody (Assets/Sprites/Snake/)
+  ✅ FoodApple → SP_FoodApple (Assets/Sprites/Food/)
+  ✅ GridLine → SP_GridLine (Assets/Sprites/)
+
+所有參照已自動更新，無 Missing Reference。
+```
 
 ---
 
@@ -352,6 +417,78 @@ AI 會回傳類似以下格式的相依性分析報告：
 
 ---
 
+## 練習 4：AI 生成音效與動畫資源（進階）
+
+### 步驟 1：使用自然語言生成音效
+
+**目標：** 使用自然語言透過 Kiro Power + MCP 直接生成遊戲所需的音效資源，無需外部音效編輯軟體。
+
+**複製以下指令貼入 Kiro IDE：**
+
+```
+請為 2D 貪食蛇遊戲生成以下音效資源：1) 一個短促的「吃到食物」音效（清脆的叮咚聲，時長 0.3 秒），儲存為 Assets/Audio/SFX/EatFood.wav。2) 一個低沉的「遊戲結束」音效（下降音調，時長 1 秒），儲存為 Assets/Audio/SFX/GameOver.wav。生成後請設定 AudioClip 的 Load Type 為 Decompress On Load。
+```
+
+**預期結果：**
+- `Assets/Audio/SFX/` 資料夾中出現 `EatFood.wav` 與 `GameOver.wav` 兩個音效檔案
+- `EatFood.wav` 為短促清脆的叮咚聲，時長約 0.3 秒
+- `GameOver.wav` 為低沉下降音調，時長約 1 秒
+- 兩個 AudioClip 的 Import Settings 中 Load Type 設定為 `Decompress On Load`
+- 可在 Unity Editor 的 Inspector 中預覽播放音效確認效果
+
+---
+
+### 步驟 2：使用自然語言生成動畫
+
+**目標：** 使用自然語言透過 Kiro Power + MCP 為遊戲物件建立動畫與 Animator Controller。
+
+**複製以下指令貼入 Kiro IDE：**
+
+```
+請為蛇頭物件建立一個簡單的閒置動畫（Idle Animation）。動畫效果為蛇頭每 0.5 秒輕微縮放一次（Scale 從 0.9 到 1.0 再回到 0.9），營造呼吸感。將動畫儲存為 Assets/Animations/SnakeHead_Idle.anim，並建立對應的 Animator Controller 指定到 Snake/SnakeHead 物件。
+```
+
+**預期結果：**
+- `Assets/Animations/` 資料夾中出現 `SnakeHead_Idle.anim` 動畫檔案
+- 動畫包含 Scale 屬性的關鍵幀：0s → (0.9, 0.9, 1)、0.25s → (1, 1, 1)、0.5s → (0.9, 0.9, 1)
+- 建立對應的 Animator Controller（例如 `SnakeHead_AC.controller`）
+- Animator Controller 已指定到 `Snake/SnakeHead` 物件的 Animator 組件
+- 在 Play Mode 下可以看到蛇頭呈現輕微的呼吸縮放效果
+
+---
+
+### 步驟 3：使用自然語言編輯音訊
+
+**目標：** 使用自然語言透過 Kiro Power + MCP 對已有的音效檔案進行後製編輯。
+
+**複製以下指令貼入 Kiro IDE：**
+
+```
+請將 Assets/Audio/SFX/EatFood.wav 音效進行以下編輯：1) 將音量提高 20%，2) 在開頭加入 0.05 秒的淡入效果，3) 在結尾加入 0.1 秒的淡出效果。編輯完成後覆蓋原檔案。
+```
+
+**預期結果：**
+- `Assets/Audio/SFX/EatFood.wav` 檔案已更新
+- 音效音量比原始版本提高 20%
+- 音效開頭有 0.05 秒的淡入效果（音量從 0 漸增）
+- 音效結尾有 0.1 秒的淡出效果（音量漸減至 0）
+- 在 Unity Editor 的 Inspector 中預覽播放可聽到淡入淡出效果
+
+<details>
+<summary>🔧 故障排除：AI 生成音效與動畫</summary>
+
+| 問題 | 原因 | 解決方案 |
+|------|------|----------|
+| 「無法生成音效檔案」 | MCP 工具不支援音效生成或版本過舊 | 確認 Unity MCP 套件為最新版本，或改用描述性指令請 AI 建立 AudioSource 佔位設定 |
+| 「動畫關鍵幀不正確」 | 動畫曲線的時間點或數值設定有誤 | 在 Unity Editor 的 Animation 視窗中手動調整關鍵幀數值 |
+| 「Animator Controller 未生效」 | SnakeHead 物件缺少 Animator 組件 | 確認 Snake/SnakeHead 物件已加入 Animator 組件，並指定正確的 Controller |
+| 「音訊編輯後無聲音」 | 音量調整或淡入淡出參數導致音量過低 | 重新執行編輯指令，調整音量提升比例或縮短淡入淡出時間 |
+| 「生成的音效品質不佳」 | 生成參數描述不夠具體 | 在指令中加入更多音效特徵描述，例如頻率範圍、波形類型等 |
+
+</details>
+
+---
+
 ## Asset 操作失敗的通用故障排除指引
 
 <details>
@@ -400,12 +537,18 @@ AI 會回傳類似以下格式的相依性分析報告：
 - [ ] 我能使用自然語言匯入圖片資源到 Unity 專案中
 - [ ] 我能使用自然語言匯入音效資源並設定匯入參數
 - [ ] 我能使用自然語言搜尋專案中特定類型的 Asset
+- [ ] 我能使用自然語言生成 Sprite 與 Texture 資源
+- [ ] 我能使用自然語言生成 Material 並指定到場景物件
 - [ ] 我能使用自然語言建立完整的 Asset 資料夾結構
 - [ ] 我能使用自然語言批次移動與重新命名 Asset
 - [ ] 我能使用自然語言批次建立 Prefab 並設定元件
+- [ ] 我能使用自然語言批次重新命名資源並統一命名規則
 - [ ] 我理解 AI 進行 Asset 相依性分析的流程與結果格式
 - [ ] 我能使用自然語言偵測未使用的 Asset
 - [ ] 我能使用自然語言診斷並修復 Asset 參照衝突
+- [ ] 我能使用自然語言生成音效資源
+- [ ] 我能使用自然語言生成動畫與 Animator Controller
+- [ ] 我能使用自然語言編輯音訊檔案（音量、淡入淡出）
 - [ ] 我知道 Asset 操作失敗時的故障排除步驟與替代描述方式
 
 ---
