@@ -1,2 +1,58 @@
-# kiro-unity-accelerator-workshop
-kiro-unity-accelerator-workshop
+# 🎮 遊戲 PM 從零規劃一款遊戲 — Kiro Spec + Unity MCP 工作坊
+
+> 結合 Kiro Spec 驅動開發流程與 Unity MCP + Kiro Power 的 AI 輔助能力，從遊戲企劃到實際開發的完整工作坊。
+
+## 工作坊簡介
+
+本工作坊以「遊戲 PM 從零規劃一款遊戲」為核心情境，教導參與者如何結合 **Kiro Spec 驅動開發流程**與 **Unity MCP + Kiro Power** 的 AI 輔助能力，完成從遊戲企劃、需求定義、技術設計到實際開發的完整流程。
+
+參與者將扮演遊戲 PM 角色，體驗以自然語言指揮 Unity Editor 的強大工作流。透過 Copy-Paste Ready 的教材設計，所有操作內容皆可直接複製貼上執行，讓你專注於理解工具能力而非構思輸入內容。
+
+## 學習路徑圖
+
+```mermaid
+flowchart TD
+    M00[00 - 環境前置準備] --> M01[01 - Kiro Power 安裝與連線]
+    M01 --> M02[02 - 情境導入：遊戲 PM 角色]
+    M02 --> M03[03 - Spec 需求定義]
+    M03 --> M04[04 - Spec 技術設計]
+    M04 --> M05[05 - Spec 任務建立]
+    M05 --> M06[06 - 實作：場景建構]
+    M05 --> M07[07 - 實作：資源管理]
+    M05 --> M08[08 - 實作：Build 與品質檢查]
+    M06 --> M09[09 - 成果整合與回顧]
+    M07 --> M09
+    M08 --> M09
+```
+
+## 模組列表
+
+| 模組 | 標題 | 簡介 | 預估時間 | 難度 |
+|------|------|------|----------|------|
+| [00](docs/00-prerequisites.md) | 環境前置準備 | 安裝 Unity Editor、Kiro IDE、Node.js 等必要軟體，完成環境驗證 | 30 分鐘 | 🟢 初級 |
+| [01](docs/01-kiro-power-setup.md) | Kiro Power 安裝與 MCP 連線 | 安裝 kiro-unity-accelerator Power 與 unity-mcp 套件，建立 AI 與 Unity 的通訊橋樑 | 25 分鐘 | 🟢 初級 |
+| [02](docs/02-game-pm-scenario.md) | 情境導入 — 遊戲 PM 角色 | 進入遊戲 PM 角色情境，撰寫 2D 貪食蛇遊戲企劃概要 | 20 分鐘 | 🟢 初級 |
+| [03](docs/03-spec-requirements.md) | 使用 Kiro Spec 定義需求 | 學習 EARS 模式，將遊戲企劃轉化為結構化需求文件 | 30 分鐘 | 🟡 中級 |
+| [04](docs/04-spec-design.md) | 使用 Kiro Spec 進行技術設計 | 從需求文件生成技術設計方案，定義場景結構與腳本架構 | 30 分鐘 | 🟡 中級 |
+| [05](docs/05-spec-tasks.md) | 使用 Kiro Spec 建立任務 | 將設計方案拆解為可執行的開發任務清單 | 25 分鐘 | 🟡 中級 |
+| [06](docs/06-exercise-scene.md) | 實作練習 — 場景建構 | 使用自然語言透過 Kiro Power 建構遊戲場景 | 35 分鐘 | 🟡 中級 |
+| [07](docs/07-exercise-assets.md) | 實作練習 — 資源管理 | 使用自然語言管理遊戲資源：匯入、組織、搜尋、相依性分析 | 30 分鐘 | 🟡 中級 |
+| [08](docs/08-exercise-build.md) | 實作練習 — Build 與品質檢查 | 使用自然語言執行 Build 流程與程式碼品質分析 | 30 分鐘 | 🔴 進階 |
+| [09](docs/09-review.md) | 成果整合與回顧 | 回顧學習成果，探索後續進階學習路徑 | 15 分鐘 | 🟢 初級 |
+
+## 工作坊資訊
+
+- **總預估時間：** 約 4.5 小時
+- **適合對象：** 對遊戲開發有興趣的 PM、企劃人員、初學開發者
+- **前置知識：** 基本電腦操作能力，無需程式設計經驗
+- **教材格式：** 所有內容皆為 Markdown 文件，存放於本 Git 倉庫中
+
+## 快速開始
+
+1. 從 [模組 00 — 環境前置準備](docs/00-prerequisites.md) 開始
+2. 依照學習路徑圖的順序逐步完成各模組
+3. 每個模組末尾提供導航連結，引導你前往下一個模組
+
+---
+
+> 💡 **提示：** 本工作坊採用 Copy-Paste Ready 設計原則，所有練習中的指令、設定檔、驗證步驟皆可直接複製貼上執行。

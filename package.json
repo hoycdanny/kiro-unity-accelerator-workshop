@@ -1,0 +1,17 @@
+{
+  "name": "kiro-unity-accelerator-workshop",
+  "version": "1.0.0",
+  "description": "Unity MCP Workshop - 使用 Kiro Spec 驅動開發流程與 Unity MCP + Kiro Power 的 AI 輔助工作坊教材平台",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validate": "node scripts/validate-structure.js",
+    "check-links": "markdown-link-check docs/*.md"
+  },
+  "devDependencies": {
+    "markdown-link-check": "3.14.2",
+    "remark": "15.0.1",
+    "remark-parse": "11.0.0",
+    "unified": "11.0.5"
+  }
+}
