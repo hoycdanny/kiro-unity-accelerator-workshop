@@ -30,6 +30,7 @@
 | 練習 3 | 效能瓶頸檢查 | 分析 Draw Call 數量、檢視記憶體使用量 |
 | 練習 3.5 | Profiler 整合效能分析 | 讀取 Profiler 數據、自動化效能優化 |
 | 練習 4 | Build 錯誤診斷與修復 | AI 輔助診斷腳本編譯錯誤並提供修復方案 |
+| 練習 5 | Quality Gate 驗收 | 依完成定義逐項驗證遊戲是否達到生產品質 |
 
 ---
 
@@ -478,6 +479,63 @@ Build 錯誤診斷報告
 
 ---
 
+## 練習 5：Quality Gate 驗收（完成定義）
+
+「能 Build」不等於「品質達標」。本練習提供一組客觀的驗收門檻（Definition of Done），讓你在交付前逐項確認遊戲是否達到生產品質。這組指標直接對應模組 02 Reference Technical Spec 中的「成功指標」。
+
+### 步驟 1：建置前 — Unity 常見陷阱複查
+
+在進行 Quality Gate 驗收前，先用模組 04 的 [Unity 常見陷阱檢查清單](04-spec-design.md#步驟-56unity-常見陷阱檢查清單設計時查核)做最後複查，確保程式碼沒有引入經典陷阱：
+
+- [ ] 全程使用 Input System，無 legacy `UnityEngine.Input`
+- [ ] 無元件在 `Awake()` 存取 `GameManager.Instance`；訂閱皆採 SubscribeToGameManager 模式
+- [ ] 所有按鍵觸發的狀態轉換都有狀態守衛
+- [ ] 關鍵視覺參數硬編碼，且 ColorConfig 提供 `CreateDefault()` fallback
+- [ ] 純邏輯位於 `SnakeGame.Core`，不相依 MonoBehaviour
+
+複製以下指令貼入 Kiro IDE，請 AI 自動掃描這些陷阱：
+
+```
+請掃描 2D 貪食蛇遊戲專案，檢查是否存在以下 Unity 常見陷阱並逐項回報：1) 是否有使用 legacy UnityEngine.Input 的程式碼，2) 是否有元件在 Awake() 中存取 GameManager.Instance，3) 事件訂閱是否都先 -= 再 += 並在 OnEnable 與 Start 呼叫，4) 由按鍵觸發的狀態轉換是否都有狀態守衛，5) 關鍵視覺參數是否硬編碼且 ColorConfig 提供 CreateDefault fallback。請列出每個問題的檔案與行號，並提供修正建議。
+```
+
+### 步驟 2：Quality Gate 驗收清單
+
+進入 Play Mode 並完整遊玩一輪，逐項勾選以下驗收指標。**全部通過才算達到完成定義。**
+
+| # | 驗收指標 | 驗證步驟 | 預期結果 | 查核 |
+|---|----------|----------|----------|------|
+| 1 | Console 無紅色錯誤 | 進入 Play Mode 並完整遊玩，觀察 Console | 無任何紅色 error | [ ] |
+| 2 | 無 "Invalid state transition" 警告 | 反覆操作 Start / Pause / Resume / Restart / GameOver，觀察 Console | 無此警告 | [ ] |
+| 3 | 完整遊玩流程可運作 | Start 畫面 → 按 Space → 遊玩 → 吃食物成長加分 → 撞牆/撞自己 → GameOver → Restart | 全流程順暢無中斷 | [ ] |
+| 4 | 亮黃色邊框清晰可見 | 觀察遊戲畫面格盤邊界 | 亮黃色粗邊框（Color 1,1,0；線寬 0.35）清晰可見 | [ ] |
+| 5 | 方向輸入即時反應 | 連續快速切換方向鍵 | 方向變更在一個 tick（200ms）內反映 | [ ] |
+| 6 | 可 Build 至 standalone | 依練習 1 建置 Windows 或 macOS | Build 成功且可執行 | [ ] |
+
+複製以下指令貼入 Kiro IDE，請 AI 協助執行 Quality Gate 驗收：
+
+```
+請協助我對 2D 貪食蛇遊戲執行 Quality Gate 驗收。請進入 Play Mode 執行遊戲，並回報以下項目的結果：1) Console 是否有任何紅色錯誤，2) 操作狀態切換時是否出現 "Invalid state transition" 警告，3) 完整流程（Start → Space 開始 → 吃食物加分 → 碰撞 GameOver → Restart）是否可順利執行。針對任何未通過的項目，請說明原因並提供修正方案。
+```
+
+**預期結果：**
+- Quality Gate 清單的 6 個項目全部勾選（✅）
+- 若有任何項目未通過，AI 提供具體的修正方案，修正後重新驗收直到全綠
+
+<details>
+<summary>故障排除</summary>
+
+| 問題 | 原因 | 解決方案 |
+|------|------|----------|
+| 出現 "Invalid state transition" 警告 | 按鍵觸發狀態轉換未加狀態守衛 | 在觸發 GameManager 方法前檢查 CurrentState（見模組 04 陷阱清單） |
+| 邊框顏色不正確或不可見 | 顏色依賴 Inspector 值被覆蓋 | 在 GridRenderer 硬編碼 Color(1f,1f,0f,1f) 與線寬 0.35f |
+| 方向反應延遲超過一個 tick | 輸入未走 buffer 或 tick 間隔設定錯誤 | 確認 InputValidator buffer 上限 1、每 tick 消耗，tick 間隔 200ms |
+| InvalidOperationException | 使用了 legacy UnityEngine.Input | 改用 Keyboard.current 與 InputActionAsset |
+
+</details>
+
+---
+
 ## 自我檢核清單
 
 完成本模組後，請確認以下項目：
@@ -493,6 +551,8 @@ Build 錯誤診斷報告
 - [ ] 我已學會使用自然語言進行自動化效能優化並比較前後差異
 - [ ] 我已學會透過 AI 診斷 Build 編譯錯誤並獲得修復方案
 - [ ] 我理解 AI 輔助修復的流程：診斷 → 分析原因 → 提供修復 → 驗證結果
+- [ ] 我已用 Unity 常見陷阱清單完成建置前複查
+- [ ] 我已逐項通過 Quality Gate 的 6 項驗收指標（零紅色錯誤、零狀態轉換警告、完整流程、亮黃邊框、200ms 反應、可 Build）
 
 ---
 

@@ -187,6 +187,116 @@ flowchart LR
 
 ---
 
+## Reference Technical Spec（參考技術規格．黃金標準範本）
+
+> 🏆 **為什麼需要這份範本？** 上面的 Game Design Brief 適合對齊「要做什麼」，但若直接拿它去餵 AI，產出的程式碼往往「能跑但品質差」——因為它沒有告訴 AI 任何**技術約束、成功指標與反模式**。實務經驗顯示，AI 產出品質的最大變因不是模型，而是**輸入規格的精確度**。
+>
+> 以下這份「參考技術規格」把貪食蛇的所有硬性約束、可量測成功指標、應避免的反模式，以及提示技巧全部寫進去。它是一份可直接複製貼上的黃金標準範本，能讓 AI 一次到位產出生產品質的程式碼。
+
+### 這份範本的四大要素
+
+| 要素 | 作用 |
+|------|------|
+| **技術約束（Constraints）** | 明確告訴 AI 必須遵守的硬性規則，消除模糊空間 |
+| **成功指標（Success Metrics）** | 定義「完成」的客觀標準，對應模組 08 的 Quality Gate |
+| **反模式（Anti-Patterns）** | 明列要避開的 Unity 常見陷阱，對應模組 04 的陷阱檢查清單 |
+| **提示技巧（Prompt Techniques）** | 指示 AI 一次到位、不要分批，並先陳述約束再實作 |
+
+### 複製以下完整的參考技術規格：
+
+```
+用 Unity 6+（URP）製作一款經典 2D 貪食蛇遊戲。請嚴格遵守以下所有約束條件，一次到位完整實作，不要分批。
+
+────────────── 技術約束（最優先遵守）──────────────
+
+【輸入系統】
+- 一律使用 Input System Package（新版）作為唯一輸入後端
+- 禁止使用 legacy 的 UnityEngine.Input（否則會拋 InvalidOperationException）
+- 鍵盤偵測使用 Keyboard.current.xxxKey.wasPressedThisFrame
+- 方向輸入使用 InputActionAsset 的 "Player/Move" action 搭配 performed callback
+
+【腳本初始化時序】
+- GameManager 在 Awake() 設定 static Instance
+- 其他所有 MonoBehaviour 禁止在 Awake() 中存取 GameManager.Instance
+- 需要訂閱 GameManager.OnStateChanged 的元件必須實作 SubscribeToGameManager() helper：
+  先 -= 再 += 防止重複訂閱；在 OnEnable() 與 Start() 中都呼叫；在 OnDisable() 取消訂閱
+  原因：Script Execution Order 不保證 OnEnable 時 Singleton 已初始化
+
+【狀態守衛】
+- 任何由按鍵觸發 GameManager 方法的地方，都必須先檢查 CurrentState 是否允許
+- StartPanel 的 Space 鍵只在 GameState.Start 時觸發
+- PauseHandler 的 Escape 鍵只在 GameState.Playing 時觸發
+- PausePanel 的 Escape 鍵只在 GameState.Paused 時觸發
+
+【視覺參數硬編碼】
+- 邊界顏色在 GridRenderer 中硬編碼為亮黃色 Color(1f, 1f, 0f, 1f)，線寬 0.35f
+- 不依賴 ScriptableObject 的 Inspector 值，避免 Inspector 覆蓋程式碼預設值
+- ColorConfig 用 ScriptableObject，但提供 CreateDefault() 靜態工廠作為 runtime fallback
+
+────────────── 分層架構（可測試）──────────────
+
+SnakeGame.Core（純邏輯，無 MonoBehaviour 相依，可單元/屬性測試）：
+  GameState、Direction（IsValid/IsOpposite/IsSame/IsValidChange）、GridConfig（20x20、CellSize=1、原點 offset -10,-10）、
+  SnakeGrid、CollisionChecker（邊界 + 自身碰撞；isGrowing 時尾巴不移除，全部 segments 都要檢查）、
+  FoodPlacer（避免連續同位置）、InputValidator（buffer 上限 1，每 tick 消耗）、
+  ScoreCalculator（BasePoints=10、ComboBonus=5、ComboWindow=2.0s、MaxScore=999999）
+
+SnakeGame.Components（MonoBehaviour）：
+  GameManager（Singleton + FSM，_isTransitioning 防同幀多次轉換並於 LateUpdate 重置、IsRestarting 旗標）、
+  SnakeController（tick 200ms）、InputController、FoodSpawner、ScoreManager（PlayerPrefs key "HighScore"）、
+  CollisionDetector、PauseHandler
+
+SnakeGame.Rendering：GridRenderer、ColorConfig
+SnakeGame.UI：UIManager、StartPanel、PausePanel、GameOverPanel
+
+────────────── 遊戲規則 ──────────────
+
+- 20x20 格盤以世界原點為中心（offset -10,-10），每格 1 unit
+- 蛇以 200ms 固定間隔 tick-based 移動（非物理引擎）
+- 方向鍵 / WASD 控制，不能 180 度反向；斜向輸入取絕對值大者，相等則忽略
+- 輸入 buffer 最多 1 個，每 tick 消耗
+- 初始蛇長 3（頭在 grid 9,10 方向右）
+- 吃食物後下次移動不移除尾巴（增長一格）
+- 食物隨機生成於非蛇身格子，避免連續同位置
+- 邊界碰撞：x<0 || x>=20 || y<0 || y>=20；自身碰撞：蛇頭移到任何身體節的位置
+- 碰撞即 GameOver，不用物理 Collider
+- 計分：每食物 10 分，2 秒內連吃 combo +5 分，上限 999999；最高分用 PlayerPrefs 持久化
+- 難度純靠空間減少，無速度變化
+
+────────────── 狀態機 ──────────────
+
+Start -(StartGame)-> Playing
+Playing -(PauseGame)-> Paused
+Playing -(TriggerGameOver)-> GameOver
+Paused -(ResumeGame)-> Playing
+Paused -(RestartGame)-> Playing（reset）
+GameOver -(RestartGame)-> Playing（reset）
+
+────────────── 反模式（務必避免）──────────────
+
+- 使用 legacy UnityEngine.Input
+- 在其他元件的 Awake() 存取 GameManager.Instance
+- 訂閱事件未先 -= 造成重複訂閱
+- 按鍵觸發狀態轉換時未加狀態守衛，導致 "Invalid state transition" 警告
+- 關鍵視覺參數只放 Inspector，導致程式碼預設值被覆蓋
+- 把遊戲邏輯寫進 MonoBehaviour，使其無法測試
+
+────────────── 成功指標（完成定義）──────────────
+
+- Play Mode 零 Console 紅色錯誤
+- 零 "Invalid state transition" 警告
+- 全流程跑通：Start 畫面 → Space 開始 → 蛇可控制 → 吃食物成長加分 → 撞牆/撞自己 GameOver → 可 Restart
+- 亮黃色粗邊框清晰可見
+- 方向鍵響應在一個 tick（200ms）內
+- 可 Build 為 Windows / macOS standalone
+
+請完整一次到位實作以上所有內容，不要分批。
+```
+
+> 💡 **提示：** 這份參考技術規格會在後續模組被引用：模組 03（需求）、模組 04（設計，含反模式檢查清單）、模組 05（任務）都會以它作為 Kiro Spec 各階段的輸入基礎。模組 10 則會針對其中的 Core 層撰寫屬性測試。
+
+---
+
 ### AI 輔助快速原型開發
 
 除了 Kiro Spec 的結構化工作流之外，你還可以透過 Kiro Power + MCP 使用自然語言快速建立遊戲原型。這在企劃初期驗證想法時特別有用，能大幅縮短從概念到可視化原型的時間：
@@ -215,6 +325,8 @@ flowchart LR
 - [ ] 我理解 PM 各職責如何對應到 Kiro Spec 的 Requirements → Design → Tasks 工作流
 - [ ] 我已閱讀並理解 Game Design Brief 的五大章節結構（遊戲概念、目標受眾、核心機制、主要功能列表、成功指標）
 - [ ] 我已複製 Game Design Brief 範本，準備作為後續 Kiro Spec 工作流的輸入
+- [ ] 我已閱讀 Reference Technical Spec（參考技術規格），理解其四大要素：技術約束、成功指標、反模式、提示技巧
+- [ ] 我理解為何「內嵌約束的精確規格」是 AI 產出高品質程式碼的關鍵
 - [ ] 我理解如何將功能列表拆解為具體實作項目
 - [ ] 我理解如何依據相依性與優先級排定開發順序
 - [ ] 我理解每個功能項目將如何對應到 Requirements 階段的需求項目

@@ -169,6 +169,104 @@
 - [x] 14. Final checkpoint - 確認所有教材完成
   - Ensure all tests pass, ask the user if questions arise.
 
+- [x] 15. 建立可測試架構與正確性驗證模組（新模組 10）
+  - [x] 15.1 建立 docs/10-testable-architecture.md 基本結構與分層原則
+    - 包含模組元資料表格（預估時間、難度等級、前置模組）
+    - 包含遊戲 PM 時間軸階段標示與頂部返回主目錄連結
+    - 包含學習目標、自我檢核清單與導航區塊（上一模組、下一模組、返回主目錄）
+    - 說明 Layered Architecture 分層原則與相依方向（UI/Rendering → Components → Core）
+    - 規定 Core 層不得相依任何 MonoBehaviour 或 UnityEngine 執行期物件
+    - 以 Mermaid 圖呈現四層相依方向
+    - _Requirements: 12.1, 12.2, 12.4, 11.3, 11.4, 11.5, 11.6_
+
+  - [x] 15.2 撰寫貪食蛇四層命名空間劃分與分層判斷準則
+    - 以貪食蛇範例示範 SnakeGame.Core / SnakeGame.Components / SnakeGame.Rendering / SnakeGame.UI 四層命名空間與各層類別清單
+    - 提供各層職責表格（命名空間、主要類別、職責、可測試性）
+    - 提供將遊戲功能歸入正確分層的判斷準則與可勾選檢核清單
+    - _Requirements: 12.3, 12.5_
+
+  - [x] 15.3 定義 Core 層至少 5 個正確性屬性（Correctness Property）
+    - 為 Core 層定義至少 5 個 Correctness Property，每個含描述、形式化陳述與 Core 層受測目標
+    - 屬性 1：方向變更不得 180° 反向（InputValidator）
+    - 屬性 2：邊界碰撞偵測（CollisionChecker）
+    - 屬性 3：自身碰撞偵測（CollisionChecker）
+    - 屬性 4：分數箝制於上限 999999（ScoreCalculator）
+    - 屬性 5：食物不生成於蛇身且避免連續相同位置（FoodPlacer）
+    - _Requirements: 13.1, 13.2_
+
+  - [x]* 15.4 撰寫各正確性屬性可複製的 Unity EditMode 屬性測試程式碼
+    - 為每個屬性提供可直接複製貼上的 C# EditMode 屬性測試程式碼（≥100 次隨機輸入迭代、無佔位符）
+    - **Property 1：方向變更不得 180° 反向** — Validates: Requirements 13.2
+    - **Property 2：邊界碰撞偵測** — Validates: Requirements 13.2
+    - **Property 3：自身碰撞偵測** — Validates: Requirements 13.2
+    - **Property 4：分數箝制於上限 999999** — Validates: Requirements 13.2
+    - **Property 5：食物不生成於蛇身且避免連續相同位置** — Validates: Requirements 13.2
+    - _Requirements: 13.3, 13.4_
+
+  - [x] 15.5 撰寫屬性測試失敗反例（counterexample）解讀指引
+    - 引導 Participant 解讀屬性測試失敗反例並據以定位 Core 層邏輯錯誤
+    - 提供反例解讀步驟與對應 Core 層類別/方法的除錯指引
+    - _Requirements: 13.5_
+
+- [x] 16. 內嵌 Reference Technical Spec 至情境導入模組
+  - [x] 16.1 更新 docs/02-game-pm-scenario.md 內嵌 Reference Technical Spec 黃金標準範本
+    - 內嵌完整技術約束、可量測成功指標、反模式清單與提示技巧
+    - 提供完整可複製貼上的範本全文（無 `{placeholder}` 佔位符）
+    - 拆解並提供 Requirements / Design / Tasks 各階段的可複製貼上輸入（per-phase inputs）
+    - _Requirements: 3.6, 15.1, 15.2, 15.3, 15.4, 15.5_
+
+  - [x] 16.2 於 docs/03、04、05 引用 Reference Technical Spec 各階段輸入
+    - 在 03/04/05 模組以可複製貼上形式引用 02 模組的 Reference Technical Spec 對應階段輸入
+    - 確保引用連結指向 02 模組且內容一致
+    - _Requirements: 15.4_
+
+- [x] 17. 於設計模組採用分層架構並內嵌 Unity 陷阱檢查清單
+  - [x] 17.1 更新 docs/04-spec-design.md 示範設計階段採用 Layered Architecture
+    - 示範在設計文件中將遊戲邏輯切分為 Core / Components / Rendering / UI 四層
+    - 連結至模組 10 作為分層架構深化參考
+    - _Requirements: 5.4_
+
+  - [x] 17.2 於 docs/04-spec-design.md 內嵌 Unity Pitfall Checklist 作為設計時查核
+    - 內嵌可勾選的 Unity 常見陷阱檢查清單（陷阱、正確作法、查核欄）
+    - 涵蓋：限定 Input System、SubscribeToGameManager 模式、輸入觸發狀態轉換的狀態守衛
+    - 涵蓋：關鍵視覺參數硬編碼 + ColorConfig.CreateDefault() 後備、FSM _isTransitioning + IsRestarting
+    - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6_
+
+- [x] 18. 於 Build 模組內嵌 Quality Gate 與引用陷阱清單
+  - [x] 18.1 更新 docs/08-exercise-build.md 內嵌 Quality Gate（完成定義）檢核清單
+    - 內嵌可勾選的 Quality Gate 驗收指標（驗收指標、驗證步驟、預期結果、查核欄）
+    - 涵蓋：Console 無紅色錯誤、無 Invalid state transition 警告、完整遊玩流程可運作
+    - 涵蓋：亮黃色邊框可見、方向輸入於 200ms 內反應、可成功 Build 至 Windows/macOS standalone
+    - _Requirements: 9.5, 16.1, 16.2, 16.3, 16.4, 16.5, 16.6, 16.7, 16.8_
+
+  - [x] 18.2 於 docs/08-exercise-build.md 引用 Unity Pitfall Checklist 作為建置前查核
+    - 在建置與品質檢查流程中引用模組 04 的 Unity Pitfall Checklist 作為驗收前查核
+    - _Requirements: 14.1_
+
+- [x] 19. 教授後設技能（Meta-skill）
+  - [x] 19.1 更新 docs/03-spec-requirements.md 教授約束優先 / 成功指標優先 / 反模式感知撰寫
+    - 說明模糊輸入如何導致 AI 低品質產出，並提供模糊輸入 vs Reference Technical Spec 的前後對照
+    - 提供撰寫高品質規格與提示的三要素（約束、成功指標、反模式）可重用準則與檢核清單
+    - _Requirements: 17.1, 17.2, 17.3, 17.4_
+
+  - [x] 19.2 更新 docs/09-review.md 加入後設技能回顧與可重用檢核清單
+    - 於回顧模組整理 Meta-skill 三要素並提供可遷移至未來專案的可重用檢核清單
+    - _Requirements: 17.1, 17.3, 17.4_
+
+- [x] 20. 更新驗證腳本與主目錄
+  - [x] 20.1 更新 scripts/validate-structure.js 擴充佔位符與模組結構驗證
+    - 擴充 `validateNoPlaceholders` 以驗證 Reference Technical Spec 與 csharp 正確性屬性測試 code block 不含 `{placeholder}` 佔位符
+    - 驗證模組 10（10-testable-architecture.md）遵循標準模組結構（元資料表格、時間軸標示、導航區塊、返回主目錄連結）
+    - _Requirements: 11.1, 11.2, 12.3, 13.4, 15.5_
+
+  - [x] 20.2 更新 README.md 學習路徑圖與模組列表加入模組 10
+    - 於學習路徑圖（Mermaid）加入模組 10 節點與相依關係
+    - 於模組列表表格新增模組 10（標題、簡介、預估時間、難度等級、連結）
+    - _Requirements: 11.1, 11.2_
+
+- [x] 21. Final checkpoint - 重新執行驗證
+  - 重新執行 `node scripts/validate-structure.js` 與 `markdown-link-check` 確認新內容通過結構與連結驗證，ask the user if questions arise.
+
 ## Notes
 
 - 本工作坊為純靜態 Markdown 教材平台，不涉及後端服務或資料庫
@@ -177,6 +275,9 @@
 - 每個模組須遵循統一的頁面結構模板（元資料表格、時間軸標示、學習目標、內容主體、檢核清單、導航）
 - Checkpoints 確保增量驗證，避免後期大量修正
 - 驗證腳本使用 Node.js + remark 進行 Markdown AST 解析
+- 任務 1–14 為既有已完成工作（保持 `[x]`）；任務 15–21 為新增的品質強化內容（保持 `[ ]`）
+- 模組 10 的正確性屬性測試程式碼（任務 15.4）為教學素材（可複製貼上的 C# EditMode 測試），標記為選用，可於 MVP 中略過
+- 新增可複製貼上素材（Reference Technical Spec、csharp 屬性測試）一律納入 `validate-structure.js` 的佔位符檢查
 
 ## Task Dependency Graph
 
@@ -188,7 +289,12 @@
     { "id": 2, "tasks": ["6.1", "6.2", "6.3"] },
     { "id": 3, "tasks": ["7.1", "8.1", "9.1"] },
     { "id": 4, "tasks": ["11.1", "12.1"] },
-    { "id": 5, "tasks": ["13.1"] }
+    { "id": 5, "tasks": ["13.1"] },
+    { "id": 6, "tasks": ["15.1", "16.1", "18.1", "20.1", "20.2"] },
+    { "id": 7, "tasks": ["15.2", "17.1", "18.2", "19.2"] },
+    { "id": 8, "tasks": ["15.3", "17.2", "19.1"] },
+    { "id": 9, "tasks": ["15.4", "16.2"] },
+    { "id": 10, "tasks": ["15.5"] }
   ]
 }
 ```

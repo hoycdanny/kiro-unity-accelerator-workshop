@@ -373,6 +373,50 @@ Assets/
 
 ---
 
+## 步驟 5.5：在設計中採用可測試的分層架構
+
+**目標：** 讓設計文件不只描述「有哪些腳本」，更要規範「邏輯如何分層」，使核心邏輯可被測試。
+
+前面的腳本架構（步驟 4.2）列出了 MonoBehaviour 類別，但若所有遊戲邏輯都塞進 MonoBehaviour，程式碼將無法在不開 Unity 的情況下測試，AI 產出的經典 bug 也難以攔截。因此，**好的設計會將純邏輯抽離成獨立的 Core 層**：
+
+| 層 | 命名空間 | 職責 | 可測試性 |
+|----|----------|------|----------|
+| Core | `SnakeGame.Core` | 純遊戲邏輯（方向驗證、碰撞判定、計分、食物放置） | 單元 + 屬性測試（EditMode） |
+| Components | `SnakeGame.Components` | MonoBehaviour：驅動 Core、處理輸入、管理 FSM | 整合 / PlayMode |
+| Rendering | `SnakeGame.Rendering` | 格盤繪製、顏色設定 | 視覺檢查 |
+| UI | `SnakeGame.UI` | 面板切換、文字更新、按鈕回應 | 視覺 / 互動檢查 |
+
+**相依方向：** UI / Rendering → Components → Core。**Core 層不得相依任何 MonoBehaviour 或 UnityEngine 執行期物件。**
+
+> 📘 **深化模組：** 分層架構的完整原則、Core 層的正確性屬性，以及如何撰寫 Unity EditMode 屬性測試，請見 [模組 10 - 可測試架構與正確性驗證](10-testable-architecture.md)。建議在進入 Tasks 階段（模組 05）前先完成模組 10。
+
+複製以下指令貼入 Kiro IDE，請 Kiro 在設計文件中採用分層架構：
+
+```
+請更新設計文件的腳本架構，採用四層分層架構：將純遊戲邏輯（方向有效性、碰撞判定、計分、食物放置）抽離為 SnakeGame.Core 命名空間下的純 C# 類別，不相依任何 MonoBehaviour 或 UnityEngine 執行期物件；MonoBehaviour 放在 SnakeGame.Components，僅負責驅動 Core 邏輯與管理生命週期；渲染相關放 SnakeGame.Rendering；UI 相關放 SnakeGame.UI。相依方向一律由上層指向下層。請在設計文件中為每一層列出對應的類別。
+```
+
+---
+
+## 步驟 5.6：Unity 常見陷阱檢查清單（設計時查核）
+
+**目標：** 在設計定案前，對照以下檢查清單，確保設計已規避 Unity 開發的經典陷阱。這些陷阱正是 AI 產出「能跑但品質差」遊戲的主因。
+
+逐項確認你的設計文件已涵蓋對應的正確作法：
+
+| 類別 | 陷阱（要避免） | 正確作法 | 查核 |
+|------|----------------|----------|------|
+| **Input System** | 使用 legacy `UnityEngine.Input`（會拋 InvalidOperationException） | 一律使用 `Keyboard.current.xxxKey.wasPressedThisFrame` 與 InputActionAsset 的 `Player/Move` performed callback | [ ] |
+| **Script Execution Order** | 在其他元件的 `Awake()` 存取 `GameManager.Instance` | GameManager 於 `Awake()` 設定 static Instance；其他元件採 SubscribeToGameManager 模式（先 `-=` 再 `+=`、在 `OnEnable()` 與 `Start()` 皆呼叫、`OnDisable()` 取消訂閱） | [ ] |
+| **狀態守衛** | 按鍵觸發狀態轉換時未檢查當前狀態，導致 "Invalid state transition" 警告 | Space 僅於 `Start` 生效、Escape 暫停僅於 `Playing`、Escape 恢復僅於 `Paused` | [ ] |
+| **視覺參數硬編碼** | 關鍵視覺參數只放 Inspector / ScriptableObject，導致程式碼預設值被覆蓋 | 在程式碼硬編碼（邊框 `Color(1f,1f,0f,1f)`、線寬 `0.35f`），並以 `ColorConfig.CreateDefault()` 作為 runtime fallback | [ ] |
+| **FSM 守衛** | FSM 同幀多次轉換或 Resume/Restart 流程錯亂 | 以 `_isTransitioning` 守衛重入並於 `LateUpdate` 重置、以 `IsRestarting` 旗標區分 Resume 與 Restart | [ ] |
+| **可測試性** | 遊戲邏輯寫進 MonoBehaviour，無法測試 | 純邏輯抽離至 `SnakeGame.Core`，不相依 MonoBehaviour（見步驟 5.5） | [ ] |
+
+> 💡 **PM 視角：** 把這份清單當成設計階段的「驗收門檻」。在請 Kiro 生成程式碼前，先確認設計已寫明這些約束——這正是模組 02 的 Reference Technical Spec 把它們全部前置寫入的原因。模組 08（建置驗收）會再用一次這份清單做建置前查核。
+
+---
+
 ## 步驟 6：以自然語言修改設計文件
 
 **目標：** 學會在設計文件不完整或需要調整時，以自然語言描述修改意圖。
@@ -425,6 +469,8 @@ Assets/
 - [ ] 我已使用自然語言描述觸發設計文件生成
 - [ ] 我理解設計文件的三大核心內容：架構決策、資料流、介面設計
 - [ ] 我理解 Unity 專案設計的三個面向：場景結構、腳本架構、資源組織
+- [ ] 我已在設計中採用四層分層架構（Core / Components / Rendering / UI），並確認 Core 層不相依 MonoBehaviour
+- [ ] 我已對照 Unity 常見陷阱檢查清單，確認設計規避了 Input System、初始化時序、狀態守衛、視覺參數硬編碼等陷阱
 - [ ] 我已使用需求追溯矩陣審閱設計文件，確認所有需求皆有對應設計
 - [ ] 我知道如何以自然語言修改設計文件（新增元素、修改決策、調整架構）
 - [ ] 我理解修改設計文件後需重新檢查需求追溯矩陣
